@@ -2358,6 +2358,8 @@ struct cpuinfo_loongarch_isa {
 	bool lspw;
 	bool scq;
 	bool lam_bh;
+	bool lamcas;
+	bool div32;
 };
 
 extern struct cpuinfo_loongarch_isa cpuinfo_isa;
@@ -2494,6 +2496,22 @@ static inline bool cpuinfo_has_loongarch_scq(void) {
 static inline bool cpuinfo_has_loongarch_lam_bh(void) {
 #if CPUINFO_ARCH_LOONGARCH64
 	return cpuinfo_isa.lam_bh;
+#else
+	return false;
+#endif
+}
+
+static inline bool cpuinfo_has_loongarch_lamcas(void) {
+#if CPUINFO_ARCH_LOONGARCH64
+	return cpuinfo_isa.lamcas;
+#else
+	return false;
+#endif
+}
+
+static inline bool cpuinfo_has_loongarch_div32(void) {
+#if CPUINFO_ARCH_LOONGARCH64
+	return cpuinfo_isa.div32;
 #else
 	return false;
 #endif

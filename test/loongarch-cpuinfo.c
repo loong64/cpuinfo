@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <sys/auxv.h>
 
 #include <loongarch/api.h>
 #include <loongarch/linux/api.h>
@@ -188,8 +189,45 @@ static bool test_malformed_prid(void) {
 		(processor.flags & CPUINFO_LOONGARCH_LINUX_VALID_CPUCFG) != 0;
 }
 
+static bool test_isa_features(void) {
+	const uint32_t bits[] = {
+		CPUINFO_LOONGARCH_LINUX_FEATURE_LSX,
+		CPUINFO_LOONGARCH_LINUX_FEATURE_LASX,
+		CPUINFO_LOONGARCH_LINUX_FEATURE_LAMCAS,
+		CPUINFO_LOONGARCH_LINUX_FEATURE_DIV32,
+	};
+	for (uint32_t i = 0; i < 16; i++) {
+		uint32_t features = CPUINFO_LOONGARCH_LINUX_FEATURE_FPU;
+		for (uint32_t j = 0; j < 4; j++) {
+			if (i & (1u << j)) {
+				features |= bits[j];
+			}
+		}
+		struct cpuinfo_loongarch_isa isa = { 0 };
+		cpuinfo_loongarch64_linux_decode_isa_from_proc_cpuinfo(features, &isa);
+		if (!isa.fpu || isa.lsx != ((i & 1) != 0) ||
+			isa.lasx != ((i & 2) != 0) || isa.lamcas != ((i & 4) != 0) ||
+			isa.div32 != ((i & 8) != 0)) {
+			return false;
+		}
+	}
+	return true;
+}
+
+static bool test_native_isa_features(void) {
+	if (!cpuinfo_initialize()) {
+		return false;
+	}
+	const unsigned long hwcap = getauxval(AT_HWCAP);
+	return cpuinfo_has_loongarch_lsx() == ((hwcap & CPUINFO_LOONGARCH_LINUX_FEATURE_LSX) != 0) &&
+		cpuinfo_has_loongarch_lasx() == ((hwcap & CPUINFO_LOONGARCH_LINUX_FEATURE_LASX) != 0) &&
+		cpuinfo_has_loongarch_lamcas() == ((hwcap & CPUINFO_LOONGARCH_LINUX_FEATURE_LAMCAS) != 0) &&
+		cpuinfo_has_loongarch_div32() == ((hwcap & CPUINFO_LOONGARCH_LINUX_FEATURE_DIV32) != 0);
+}
+
 int main(void) {
-	return test_prid_priority() &&
+	return test_isa_features() && test_native_isa_features() &&
+		test_prid_priority() &&
 		test_prid_series_with_product_id() &&
 		test_per_processor_cpucfg() &&
 		test_max_cache_size_fallback() &&

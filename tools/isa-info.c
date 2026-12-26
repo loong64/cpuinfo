@@ -216,6 +216,8 @@ int main(int argc, char** argv) {
 	printf("\tLSPW: %s\n", cpuinfo_has_loongarch_lspw() ? "yes" : "no");
 	printf("\tSCQ: %s\n", cpuinfo_has_loongarch_scq() ? "yes" : "no");
 	printf("\tLAM_BH: %s\n", cpuinfo_has_loongarch_lam_bh() ? "yes" : "no");
+	printf("\tLAMCAS: %s\n", cpuinfo_has_loongarch_lamcas() ? "yes" : "no");
+	printf("\tDIV32: %s\n", cpuinfo_has_loongarch_div32() ? "yes" : "no");
 
 	printf("Scalar instructions:\n");
 	printf("\tFPU: %s\n", cpuinfo_has_loongarch_fpu() ? "yes" : "no");

@@ -59,4 +59,10 @@ void cpuinfo_loongarch64_linux_decode_isa_from_proc_cpuinfo(
 	if (features & CPUINFO_LOONGARCH_LINUX_FEATURE_LAM_BH) {
 		isa->lam_bh = true;
 	}
+	if (features & CPUINFO_LOONGARCH_LINUX_FEATURE_LAMCAS) {
+		isa->lamcas = true;
+	}
+	if (features & CPUINFO_LOONGARCH_LINUX_FEATURE_DIV32) {
+		isa->div32 = true;
+	}
 }
